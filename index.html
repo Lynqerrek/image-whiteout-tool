@@ -1,245 +1,310 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Whiteout - Transparent Image Silhouette Maker</title>
-    <!-- Tailwind CSS -->
+    <title>Image Whiteout — 256×512 PNG &amp; Vector SVG</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #09090b;
+            color: #f4f4f5;
         }
-        /* Checkerboard pattern to clearly visualize transparency and white pixels */
-        .bg-checkerboard {
-            background-color: #1e293b;
-            background-image: 
-                linear-gradient(45deg, #334155 25%, transparent 25%), 
-                linear-gradient(-45deg, #334155 25%, transparent 25%), 
-                linear-gradient(45deg, transparent 75%, #334155 75%), 
-                linear-gradient(-45deg, transparent 75%, #334155 75%);
+
+        /* Dark checkerboard backdrop so pure white pixels are clearly visible */
+        .checkerboard-dark {
+            background-color: #18181b;
+            background-image:
+                linear-gradient(45deg, #27272a 25%, transparent 25%),
+                linear-gradient(-45deg, #27272a 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #27272a 75%),
+                linear-gradient(-45deg, transparent 75%, #27272a 75%);
             background-size: 20px 20px;
             background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
         }
-        .bg-checkerboard-light {
-            background-color: #cbd5e1;
-            background-image: 
-                linear-gradient(45deg, #94a3b8 25%, transparent 25%), 
-                linear-gradient(-45deg, #94a3b8 25%, transparent 25%), 
-                linear-gradient(45deg, transparent 75%, #94a3b8 75%), 
-                linear-gradient(-45deg, transparent 75%, #94a3b8 75%);
+
+        /* Light checkerboard option */
+        .checkerboard-light {
+            background-color: #e4e4e7;
+            background-image:
+                linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+                linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+                linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
             background-size: 20px 20px;
             background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+
+        /* Custom subtle range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #27272a;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #ffffff;
+            height: 16px;
+            width: 16px;
+            border-radius: 999px;
+            box-shadow: 0 0 0 2px #18181b, 0 2px 6px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+<body class="min-h-screen flex flex-col antialiased selection:bg-white selection:text-zinc-950">
 
     <!-- Header -->
-    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur-md sticky top-0 z-10">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header class="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-white text-slate-950 flex items-center justify-center shadow-lg shadow-white/10">
-                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <div class="w-9 h-9 rounded-xl bg-white text-zinc-950 flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8a2 2 0 001.3 1.3L21 12l-5.8 1.9a2 2 0 00-1.3 1.3L12 21l-1.9-5.8a2 2 0 00-1.3-1.3L3 12l5.8-1.9a2 2 0 001.3-1.3L12 3z" />
+                    </svg>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg tracking-tight leading-none">Whiteout</h1>
-                    <p class="text-xs text-slate-400 mt-0.5">Alpha-Preserving Silhouette Converter</p>
+                    <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white">Whiteout</h1>
+                    <p class="text-xs text-zinc-400 hidden sm:block">256 × 512 centered white silhouette &amp; vector SVG exporter</p>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <button id="bgToggleBtn" title="Toggle Preview Background" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center gap-2 text-xs font-medium border border-slate-700">
-                    <i data-lucide="contrast" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Preview Grid</span>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span class="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-300">
+                    256 × 512 px
+                </span>
+                <button id="resetBtn" class="hidden px-3 py-1.5 text-xs sm:text-sm font-medium rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 transition cursor-pointer">
+                    New Image
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col gap-6">
-        
-        <!-- Notification Banner (Replaces alert) -->
-        <div id="messageBox" class="hidden rounded-xl p-4 border flex items-center justify-between transition-all">
-            <div class="flex items-center gap-3">
-                <i id="messageIcon" data-lucide="info" class="w-5 h-5 shrink-0"></i>
-                <p id="messageText" class="text-sm font-medium"></p>
-            </div>
-            <button onclick="hideMessage()" class="p-1 rounded-lg hover:bg-white/10 transition">
-                <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
+
+        <!-- Toast / Notification Banner -->
+        <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm px-4 py-3 rounded-xl bg-zinc-900 border border-zinc-700 text-sm text-zinc-100 shadow-2xl flex items-center gap-2.5 transition-all">
+            <span id="toastIcon" class="text-emerald-400">●</span>
+            <span id="toastMessage">Ready</span>
         </div>
 
-        <!-- Upload Dropzone (Shown initially or when resetting) -->
-        <div id="dropZone" class="flex-1 min-h-[380px] border-2 border-dashed border-slate-700 hover:border-indigo-400 bg-slate-900/40 hover:bg-slate-900/80 rounded-3xl flex flex-col items-center justify-center p-8 text-center cursor-pointer transition-all group">
-            <input type="file" id="fileInput" accept="image/png, image/webp, image/gif, image/svg+xml, image/*" class="hidden">
-            <div class="w-16 h-16 rounded-2xl bg-slate-800 group-hover:bg-indigo-500/20 group-hover:text-indigo-400 text-slate-400 flex items-center justify-center mb-4 transition-transform group-hover:scale-110 border border-slate-700 group-hover:border-indigo-500/30">
-                <i data-lucide="upload-cloud" class="w-8 h-8"></i>
-            </div>
-            <h2 class="text-xl font-semibold text-white mb-2">Drop your transparent image here</h2>
-            <p class="text-slate-400 text-sm max-w-md mb-6">
-                Supports PNG, WebP, SVG, and GIF. Everything except the transparent background will be turned pure white (<code class="text-slate-300 bg-slate-800 px-1.5 py-0.5 rounded">#FFFFFF</code>) while keeping smooth anti-aliased edges.
-            </p>
-            <button type="button" class="px-5 py-2.5 rounded-xl bg-white text-slate-950 font-semibold text-sm hover:bg-slate-200 transition shadow-lg shadow-white/5">
-                Browse Files
-            </button>
-        </div>
+        <!-- Upload Dropzone -->
+        <section id="uploadSection" class="flex-1 flex flex-col items-center justify-center py-8 sm:py-14">
+            <div id="dropZone" tabindex="0" role="button" aria-label="Upload transparent image"
+                 class="w-full max-w-2xl rounded-2xl border-2 border-dashed border-zinc-800 hover:border-zinc-500 focus:border-white bg-zinc-900/40 hover:bg-zinc-900/70 transition-all p-8 sm:p-14 text-center cursor-pointer group outline-none">
+                <input id="fileInput" type="file" accept="image/png,image/webp,image/gif,image/svg+xml,image/*" class="hidden">
 
-        <!-- Workspace (Hidden until image is loaded) -->
-        <div id="workspace" class="hidden flex-col gap-6">
-            
+                <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-zinc-900 border border-zinc-800 group-hover:scale-105 group-hover:border-zinc-700 transition-transform flex items-center justify-center text-zinc-300">
+                    <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                    </svg>
+                </div>
+
+                <h2 class="text-lg sm:text-xl font-semibold text-white mb-2">Drop your transparent image here</h2>
+                <p class="text-sm text-zinc-400 max-w-md mx-auto mb-6">
+                    Click to browse, drag &amp; drop, or paste (<kbd class="px-1.5 py-0.5 text-xs bg-zinc-800 border border-zinc-700 rounded text-zinc-300">Ctrl+V</kbd>). All visible pixels turn pure white and auto-center into <span class="text-zinc-200 font-medium">256 × 512 px</span>.
+                </p>
+
+                <span class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-zinc-950 font-medium text-sm shadow-sm group-hover:bg-zinc-200 transition">
+                    Select Image
+                </span>
+            </div>
+        </section>
+
+        <!-- Editor & Preview Workspace -->
+        <section id="workspaceSection" class="hidden flex-col gap-6">
+
             <!-- Controls Bar -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-                
-                <!-- Alpha Cutoff / Edge Cleanup Slider -->
-                <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
-                    <div class="flex items-center justify-between sm:justify-start gap-2">
-                        <label for="thresholdSlider" class="text-sm font-medium text-slate-300 flex items-center gap-1.5">
-                            <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i>
-                            Transparency Threshold:
+            <div class="rounded-2xl bg-zinc-900/70 border border-zinc-800/90 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Alpha Threshold Control -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 flex-1">
+                    <div class="min-w-fit">
+                        <label for="thresholdSlider" class="text-xs font-medium uppercase tracking-wider text-zinc-400 block">
+                            Alpha Cutoff
                         </label>
-                        <span id="thresholdValue" class="text-xs font-mono bg-slate-800 px-2 py-1 rounded-md text-indigo-300 border border-slate-700">0%</span>
+                        <span id="thresholdValue" class="text-sm font-semibold text-white">0 (Preserve smooth edges)</span>
                     </div>
-                    <input type="range" id="thresholdSlider" min="0" max="254" value="0" class="w-full sm:max-w-xs accent-indigo-500 cursor-pointer h-2 bg-slate-800 rounded-lg">
-                    <span class="text-xs text-slate-500 hidden lg:inline">(Removes faint stray pixels if &gt; 0%)</span>
+                    <div class="flex-1 max-w-xs flex items-center gap-3">
+                        <input id="thresholdSlider" type="range" min="0" max="254" value="0" class="w-full">
+                    </div>
                 </div>
 
-                <!-- Action Buttons -->
-                <div class="flex flex-wrap items-center gap-2.5 justify-end">
-                    <button id="resetBtn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition flex items-center gap-2 border border-slate-700">
-                        <i data-lucide="image-plus" class="w-4 h-4"></i>
-                        <span>New Image</span>
+                <!-- Grid Backdrop & Download Actions -->
+                <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    <!-- Backdrop Toggle -->
+                    <div class="inline-flex rounded-xl bg-zinc-950 p-1 border border-zinc-800">
+                        <button id="bgDarkBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 text-white transition cursor-pointer">
+                            Dark Grid
+                        </button>
+                        <button id="bgLightBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 transition cursor-pointer">
+                            Light Grid
+                        </button>
+                    </div>
+
+                    <!-- Download Transparent PNG -->
+                    <button id="downloadBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 font-semibold text-sm shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Download PNG (256×512)
                     </button>
-                    <button id="downloadSvgBtn" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition flex items-center gap-2 shadow-lg shadow-emerald-600/20">
-                        <i data-lucide="file-code-2" class="w-4 h-4"></i>
-                        <span>Download SVG</span>
-                    </button>
-                    <button id="downloadBtn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition flex items-center gap-2 shadow-lg shadow-indigo-600/20">
-                        <i data-lucide="download" class="w-4 h-4"></i>
-                        <span>Download 256×512 PNG</span>
+
+                    <!-- Download Vector SVG -->
+                    <button id="downloadSvgBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 font-semibold text-sm shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Download SVG
                     </button>
                 </div>
             </div>
 
-            <!-- Comparison Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
+            <!-- Side-by-Side Comparison Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                 <!-- Original Image Card -->
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden flex flex-col">
-                    <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-slate-500"></span>
-                            Original
-                        </span>
-                        <span id="imageDimensions" class="text-xs font-mono text-slate-500">0 × 0 px</span>
+                <div class="rounded-2xl bg-zinc-900/50 border border-zinc-800/80 overflow-hidden flex flex-col">
+                    <div class="px-4 py-3 border-b border-zinc-800/80 flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Original</span>
+                        <span id="imageDimensions" class="text-xs text-zinc-500 font-mono">—</span>
                     </div>
-                    <div class="preview-container bg-checkerboard flex-1 min-h-[300px] sm:min-h-[380px] p-6 flex items-center justify-center overflow-hidden relative">
-                        <canvas id="originalCanvas" class="max-w-full max-h-[640px] object-contain drop-shadow-md"></canvas>
+                    <div id="originalPreviewWrap" class="checkerboard-dark relative min-h-[340px] sm:min-h-[560px] flex items-center justify-center p-6 overflow-hidden">
+                        <canvas id="originalCanvas" class="max-w-full max-h-[500px] w-auto h-auto rounded-lg shadow-md"></canvas>
                     </div>
                 </div>
 
-                <!-- Processed White Image Card -->
-                <div class="bg-slate-900 border border-indigo-500/30 rounded-2xl overflow-hidden flex flex-col shadow-xl shadow-indigo-950/20">
-                    <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                            Whiteout Result (Auto-Centered)
-                        </span>
-                        <div class="flex items-center gap-1.5">
-                            <button id="zoomOutBtn" title="Zoom Out" class="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-                                <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <span id="zoomLevelLabel" class="text-xs font-mono text-amber-300 bg-slate-800 px-2 py-0.5 rounded border border-slate-700 min-w-[46px] text-center">100%</span>
-                            <button id="zoomInBtn" title="Zoom In" class="p-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-                                <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
-                            </button>
-                            <button id="zoomResetBtn" title="Reset Zoom & Pan" class="px-2 py-0.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-medium border border-slate-700 transition">
-                                Fit
-                            </button>
+                <!-- Whiteout Result Card (Exact 256×512 with Zoomable Pixel-Exact Bounding Lines) -->
+                <div class="rounded-2xl bg-zinc-900/50 border border-zinc-800/80 overflow-hidden flex flex-col">
+                    <div class="px-4 py-3 border-b border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-white">Whiteout Result</span>
+                            <span class="text-[11px] text-amber-400 font-mono">256×512</span>
+                        </div>
+
+                        <!-- Zoom Controls -->
+                        <div class="flex items-center gap-1 bg-zinc-950 border border-zinc-800 rounded-lg p-0.5">
+                            <button id="zoomOutBtn" type="button" title="Zoom Out" class="w-6 h-6 flex items-center justify-center rounded text-zinc-300 hover:bg-zinc-800 hover:text-white text-sm font-bold cursor-pointer">−</button>
+                            <span id="zoomLevelLabel" class="px-1.5 text-[11px] font-mono text-zinc-300 min-w-[42px] text-center select-none">100%</span>
+                            <button id="zoomInBtn" type="button" title="Zoom In" class="w-6 h-6 flex items-center justify-center rounded text-zinc-300 hover:bg-zinc-800 hover:text-white text-sm font-bold cursor-pointer">+</button>
+                            <button id="zoomResetBtn" type="button" title="Reset Zoom & Pan" class="px-1.5 h-6 flex items-center justify-center rounded text-[11px] font-medium text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer">Fit</button>
                         </div>
                     </div>
-                    <div id="resultViewport" class="preview-container bg-checkerboard flex-1 min-h-[300px] sm:min-h-[380px] p-6 flex items-center justify-center overflow-hidden relative cursor-grab active:cursor-grabbing select-none">
-                        <div id="resultZoomStage" class="relative inline-block transition-transform duration-75 ease-out origin-center">
-                            <!-- Exact pixel-aligned bounding box around the 256x512 canvas -->
-                            <div class="relative inline-block shadow-[0_0_24px_rgba(251,191,36,0.2)] bg-slate-950/20">
-                                <canvas id="resultCanvas" class="block max-w-full max-h-[512px] object-contain [image-rendering:pixelated]"></canvas>
-                                <!-- Crisp 1px exact perimeter outline -->
-                                <div class="pointer-events-none absolute inset-0 border border-amber-400"></div>
-                                <!-- Subtle center axis guides for precision alignment -->
-                                <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 border-l border-dashed border-amber-400/25"></div>
-                                <div class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-dashed border-amber-400/25"></div>
-                                <!-- Pixel-exact corner alignment ticks -->
-                                <span class="pointer-events-none absolute -top-px -left-px w-2.5 h-2.5 border-t-2 border-l-2 border-amber-300"></span>
-                                <span class="pointer-events-none absolute -top-px -right-px w-2.5 h-2.5 border-t-2 border-r-2 border-amber-300"></span>
-                                <span class="pointer-events-none absolute -bottom-px -left-px w-2.5 h-2.5 border-b-2 border-l-2 border-amber-300"></span>
-                                <span class="pointer-events-none absolute -bottom-px -right-px w-2.5 h-2.5 border-b-2 border-r-2 border-amber-300"></span>
+
+                    <div id="resultPreviewWrap" class="checkerboard-dark relative min-h-[340px] sm:min-h-[560px] flex items-center justify-center p-6 overflow-hidden cursor-grab active:cursor-grabbing select-none touch-none">
+                        <!-- Zoomable & Pannable Stage (scales canvas + pixel-exact lines together) -->
+                        <div id="resultZoomStage" class="relative inline-flex items-center justify-center origin-center will-change-transform">
+                            <!-- Dimension Tag -->
+                            <div class="absolute -top-5 left-0 flex items-center gap-1.5 pointer-events-none select-none">
+                                <span class="px-1.5 py-0.5 rounded bg-amber-400 text-zinc-950 font-mono font-bold text-[10px] tracking-wide shadow">
+                                    256 × 512 px
+                                </span>
                             </div>
-                            <!-- Dimension pill -->
-                            <span class="pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-mono font-bold text-[10px] tracking-wide shadow">
-                                256 × 512
-                            </span>
+
+                            <!-- Exact 256×512 Canvas with 1px Pixel-Exact Bounding Frame -->
+                            <div class="relative inline-block leading-none" style="outline: 1px solid #fbbf24; box-shadow: 0 0 0 1px rgba(9,9,11,0.9), 0 12px 30px rgba(0,0,0,0.45);">
+                                <canvas id="resultCanvas" width="256" height="512" class="block" style="width: 256px; height: 512px; image-rendering: pixelated;"></canvas>
+
+                                <!-- Pixel-Exact Corner Ticks (Aligned flush to canvas edges) -->
+                                <span class="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-amber-300"></span>
+                                <span class="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-amber-300"></span>
+                                <span class="pointer-events-none absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-amber-300"></span>
+                                <span class="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-amber-300"></span>
+
+                                <!-- Subtle Center Alignment Crosshair -->
+                                <span class="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-amber-400/20"></span>
+                                <span class="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-amber-400/20"></span>
+                            </div>
                         </div>
-                        <span class="pointer-events-none absolute bottom-2 right-3 text-[10px] text-slate-400 bg-slate-950/75 px-2 py-0.5 rounded border border-slate-800">
-                            Scroll to zoom • Drag to pan
-                        </span>
+
+                        <!-- Bottom Hint -->
+                        <div class="absolute bottom-2 right-3 pointer-events-none text-[10px] text-zinc-400/80 bg-zinc-950/75 px-2 py-0.5 rounded border border-zinc-800/80">
+                            Scroll to zoom · Drag to pan
+                        </div>
                     </div>
                 </div>
-
             </div>
-        </div>
+        </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500">
-        100% Client-Side Processing • Your images never leave your browser
-    </footer>
-
     <script>
-        // Initialize Lucide icons
-        lucide.createIcons();
-
-        // DOM Elements
+        // --- DOM Elements ---
+        const uploadSection = document.getElementById('uploadSection');
+        const workspaceSection = document.getElementById('workspaceSection');
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
-        const workspace = document.getElementById('workspace');
+        const resetBtn = document.getElementById('resetBtn');
+
         const originalCanvas = document.getElementById('originalCanvas');
         const resultCanvas = document.getElementById('resultCanvas');
         const originalCtx = originalCanvas.getContext('2d', { willReadFrequently: true });
         const resultCtx = resultCanvas.getContext('2d', { willReadFrequently: true });
+
         const thresholdSlider = document.getElementById('thresholdSlider');
         const thresholdValue = document.getElementById('thresholdValue');
         const downloadBtn = document.getElementById('downloadBtn');
         const downloadSvgBtn = document.getElementById('downloadSvgBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const bgToggleBtn = document.getElementById('bgToggleBtn');
         const imageDimensions = document.getElementById('imageDimensions');
-        const messageBox = document.getElementById('messageBox');
-        const messageText = document.getElementById('messageText');
-        const messageIcon = document.getElementById('messageIcon');
-        const resultViewport = document.getElementById('resultViewport');
+
+        const bgDarkBtn = document.getElementById('bgDarkBtn');
+        const bgLightBtn = document.getElementById('bgLightBtn');
+        const originalPreviewWrap = document.getElementById('originalPreviewWrap');
+        const resultPreviewWrap = document.getElementById('resultPreviewWrap');
+
         const resultZoomStage = document.getElementById('resultZoomStage');
         const zoomInBtn = document.getElementById('zoomInBtn');
         const zoomOutBtn = document.getElementById('zoomOutBtn');
         const zoomResetBtn = document.getElementById('zoomResetBtn');
         const zoomLevelLabel = document.getElementById('zoomLevelLabel');
 
-        // Application State
-        let currentImage = null;
-        let originalFileName = 'image';
-        let isDarkGrid = true;
+        const toastBanner = document.getElementById('toastBanner');
+        const toastMessage = document.getElementById('toastMessage');
+
+        // Export resolution constants
+        const EXPORT_WIDTH = 256;
+        const EXPORT_HEIGHT = 512;
+
+        // Application state
+        let loadedImage = null;
+        let currentFileName = 'image';
+        let toastTimer = null;
+
+        // Zoom & pan state
         let zoomScale = 1;
         let panX = 0;
         let panY = 0;
-        let isPanning = false;
-        let startPanX = 0;
-        let startPanY = 0;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
 
         /**
-         * Updates the transform on the result zoom stage (canvas + dashed border lines together)
+         * Displays a non-intrusive toast notification.
+         */
+        function showToast(msg) {
+            toastMessage.textContent = msg;
+            toastBanner.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastBanner.classList.add('hidden');
+            }, 3000);
+        }
+
+        /**
+         * Updates CSS transform on the zoom stage so canvas and boundary lines scale together.
          */
         function updateZoomTransform() {
             resultZoomStage.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
@@ -263,96 +328,56 @@
         }
 
         /**
-         * Displays an inline message banner (replaces alert)
+         * Loads an image file into an HTMLImageElement and renders both canvases.
          */
-        function showMessage(text, type = 'info') {
-            messageText.textContent = text;
-            messageBox.classList.remove('hidden', 'bg-red-950/60', 'border-red-800', 'text-red-200', 'bg-indigo-950/60', 'border-indigo-800', 'text-indigo-200');
-            
-            if (type === 'error') {
-                messageBox.classList.add('bg-red-950/60', 'border-red-800', 'text-red-200');
-                messageIcon.setAttribute('data-lucide', 'alert-circle');
-            } else {
-                messageBox.classList.add('bg-indigo-950/60', 'border-indigo-800', 'text-indigo-200');
-                messageIcon.setAttribute('data-lucide', 'check-circle-2');
-            }
-            lucide.createIcons();
-        }
-
-        function hideMessage() {
-            messageBox.classList.add('hidden');
-        }
-
-        /**
-         * Handles file selection from input or drag-and-drop
-         */
-        function handleFile(file) {
-            hideMessage();
-
-            if (!file) return;
-            if (!file.type.startsWith('image/')) {
-                showMessage('Please upload a valid image file (PNG, WebP, SVG, GIF, etc.).', 'error');
+        function handleImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) {
+                showToast('Please select a valid image file.');
                 return;
             }
 
-            // Extract filename without extension for clean exporting
-            const lastDot = file.name.lastIndexOf('.');
-            originalFileName = lastDot !== -1 ? file.name.substring(0, lastDot) : file.name;
+            currentFileName = file.name.replace(/\.[^/.]+$/, '') || 'image';
 
             const reader = new FileReader();
-            reader.onload = function(event) {
+            reader.onload = (event) => {
                 const img = new Image();
-                img.onload = function() {
-                    currentImage = img;
-                    resetZoom();
-                    setupCanvases(img);
-                    processWhiteout();
-                    
+                img.onload = () => {
+                    loadedImage = img;
+                    imageDimensions.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+
                     // Switch UI from dropzone to workspace
-                    dropZone.classList.add('hidden');
-                    workspace.classList.remove('hidden');
-                    workspace.classList.add('flex');
+                    uploadSection.classList.add('hidden');
+                    workspaceSection.classList.remove('hidden');
+                    workspaceSection.classList.add('flex');
+                    resetBtn.classList.remove('hidden');
+
+                    resetZoom();
+                    processWhiteout();
+                    showToast('Centered & converted to white (256×512).');
                 };
-                img.onerror = function() {
-                    showMessage('Failed to decode the image. Please try another file.', 'error');
+                img.onerror = () => {
+                    showToast('Could not decode the selected image.');
                 };
                 img.src = event.target.result;
-            };
-            reader.onerror = function() {
-                showMessage('Error reading file from disk.', 'error');
             };
             reader.readAsDataURL(file);
         }
 
         /**
-         * Sets exact pixel dimensions on both canvases and draws the original image
+         * Finds the tight bounding box of non-transparent pixels in ImageData.
          */
-        function setupCanvases(img) {
-            const width = img.naturalWidth || img.width;
-            const height = img.naturalHeight || img.height;
-
-            originalCanvas.width = width;
-            originalCanvas.height = height;
-            resultCanvas.width = 256;
-            resultCanvas.height = 512;
-
-            imageDimensions.textContent = `${width} × ${height} px`;
-
-            originalCtx.clearRect(0, 0, width, height);
-            originalCtx.drawImage(img, 0, 0, width, height);
-        }
-
-        /**
-         * Finds the tight bounding box of all non-transparent pixels on a canvas
-         */
-        function getOpaqueBoundingBox(ctx, width, height) {
-            const imgData = ctx.getImageData(0, 0, width, height).data;
-            let minX = width, minY = height, maxX = -1, maxY = -1;
+        function getAlphaBoundingBox(imageData, threshold) {
+            const { width, height, data } = imageData;
+            let minX = width;
+            let minY = height;
+            let maxX = -1;
+            let maxY = -1;
 
             for (let y = 0; y < height; y++) {
+                const rowOffset = y * width * 4;
                 for (let x = 0; x < width; x++) {
-                    const alpha = imgData[(y * width + x) * 4 + 3];
-                    if (alpha > 0) {
+                    const alpha = data[rowOffset + x * 4 + 3];
+                    if (alpha > threshold) {
                         if (x < minX) minX = x;
                         if (x > maxX) maxX = x;
                         if (y < minY) minY = y;
@@ -361,9 +386,8 @@
                 }
             }
 
-            // Fallback to full canvas if completely transparent
-            if (maxX === -1 || maxY === -1) {
-                return { x: 0, y: 0, width, height };
+            if (maxX < minX || maxY < minY) {
+                return null;
             }
 
             return {
@@ -375,89 +399,109 @@
         }
 
         /**
-         * Core pixel-manipulation algorithm:
-         * Sets RGB to (255, 255, 255) for all non-transparent pixels while preserving exact alpha,
-         * then crops and centers the silhouette inside the 256x512 result canvas with zero black fringes.
+         * Converts all visible pixels to pure white (#FFFFFF) with preserved alpha,
+         * crops to the visible silhouette, and centers it inside the 256×512 result canvas.
          */
         function processWhiteout() {
-            if (!currentImage) return;
+            if (!loadedImage) return;
 
-            const width = originalCanvas.width;
-            const height = originalCanvas.height;
+            const srcW = loadedImage.naturalWidth;
+            const srcH = loadedImage.naturalHeight;
             const threshold = parseInt(thresholdSlider.value, 10);
 
-            // Process pixels on an offscreen canvas at full original resolution
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = width;
-            tempCanvas.height = height;
-            const tempCtx = tempCanvas.getContext('2d', { willReadFrequently: true });
+            // 1. Draw original image
+            originalCanvas.width = srcW;
+            originalCanvas.height = srcH;
+            originalCtx.clearRect(0, 0, srcW, srcH);
+            originalCtx.drawImage(loadedImage, 0, 0);
 
-            const imageData = originalCtx.getImageData(0, 0, width, height);
-            const data = imageData.data;
+            // 2. Build a clean pure-white alpha mask at source resolution (RGB = 255,255,255 everywhere)
+            const whiteMaskCanvas = document.createElement('canvas');
+            whiteMaskCanvas.width = srcW;
+            whiteMaskCanvas.height = srcH;
+            const whiteMaskCtx = whiteMaskCanvas.getContext('2d', { willReadFrequently: true });
 
-            for (let i = 0; i < data.length; i += 4) {
-                const alpha = data[i + 3];
+            const srcData = originalCtx.getImageData(0, 0, srcW, srcH);
+            const maskData = whiteMaskCtx.createImageData(srcW, srcH);
+            const sPx = srcData.data;
+            const mPx = maskData.data;
 
-                if (alpha <= threshold) {
-                    data[i] = 255;
-                    data[i + 1] = 255;
-                    data[i + 2] = 255;
-                    data[i + 3] = 0; // Pure transparent white so bilinear scaling never blends black RGB
-                } else {
-                    data[i] = 255;     // Red -> 255
-                    data[i + 1] = 255; // Green -> 255
-                    data[i + 2] = 255; // Blue -> 255
-                    // data[i + 3] (Alpha) remains untouched
-                }
+            for (let i = 0; i < sPx.length; i += 4) {
+                const alpha = sPx[i + 3];
+                mPx[i] = 255;
+                mPx[i + 1] = 255;
+                mPx[i + 2] = 255;
+                mPx[i + 3] = alpha > threshold ? alpha : 0;
             }
+            whiteMaskCtx.putImageData(maskData, 0, 0);
 
-            tempCtx.putImageData(imageData, 0, 0);
+            // 3. Find exact bounding box of visible silhouette
+            const bounds = getAlphaBoundingBox(maskData, threshold);
 
-            // Render cropped & centered silhouette onto the 256x512 result canvas
-            const targetWidth = resultCanvas.width;
-            const targetHeight = resultCanvas.height;
-            const bounds = getOpaqueBoundingBox(tempCtx, width, height);
+            // 4. Prepare 256×512 result canvas
+            resultCanvas.width = EXPORT_WIDTH;
+            resultCanvas.height = EXPORT_HEIGHT;
+            resultCtx.clearRect(0, 0, EXPORT_WIDTH, EXPORT_HEIGHT);
 
-            const scale = Math.min(targetWidth / bounds.width, targetHeight / bounds.height);
-            const drawWidth = bounds.width * scale;
-            const drawHeight = bounds.height * scale;
-            const offsetX = (targetWidth - drawWidth) / 2;
-            const offsetY = (targetHeight - drawHeight) / 2;
+            if (!bounds) return;
 
-            resultCtx.clearRect(0, 0, targetWidth, targetHeight);
+            // Proportionally scale and center the cropped white silhouette inside 256×512
+            const fitScale = Math.min(EXPORT_WIDTH / bounds.width, EXPORT_HEIGHT / bounds.height);
+            const drawW = bounds.width * fitScale;
+            const drawH = bounds.height * fitScale;
+            const offsetX = (EXPORT_WIDTH - drawW) / 2;
+            const offsetY = (EXPORT_HEIGHT - drawH) / 2;
+
             resultCtx.imageSmoothingEnabled = true;
             resultCtx.imageSmoothingQuality = 'high';
             resultCtx.drawImage(
-                tempCanvas,
-                bounds.x, bounds.y, bounds.width, bounds.height,
-                offsetX, offsetY, drawWidth, drawHeight
+                whiteMaskCanvas,
+                bounds.x,
+                bounds.y,
+                bounds.width,
+                bounds.height,
+                offsetX,
+                offsetY,
+                drawW,
+                drawH
             );
 
-            // Guarantee pure white RGB across all pixels after resampling (prevents any dark edge artifacts or opaque black background)
-            const finalData = resultCtx.getImageData(0, 0, targetWidth, targetHeight);
-            const fPixels = finalData.data;
-            for (let i = 0; i < fPixels.length; i += 4) {
-                fPixels[i] = 255;
-                fPixels[i + 1] = 255;
-                fPixels[i + 2] = 255;
+            // 5. Guarantee pure white RGB (255,255,255) across every pixel so transparent edges never darken
+            const finalData = resultCtx.getImageData(0, 0, EXPORT_WIDTH, EXPORT_HEIGHT);
+            const fPx = finalData.data;
+            for (let i = 0; i < fPx.length; i += 4) {
+                fPx[i] = 255;
+                fPx[i + 1] = 255;
+                fPx[i + 2] = 255;
             }
             resultCtx.putImageData(finalData, 0, 0);
         }
 
         /**
-         * Generates a smooth, non-pixelated vector SVG from the 256x512 white silhouette.
-         * Uses high-resolution Marching Squares contour extraction followed by Chaikin
-         * curve smoothing and quadratic Bezier path generation so curves are crisp at any scale.
+         * Traces smooth, maximally optimized cubic Bézier vector contours from the centered white silhouette
+         * using sub-pixel Marching Squares, Ramer-Douglas-Peucker simplification, and Catmull-Rom spline fitting.
          */
         function generateVectorSVG() {
-            const targetW = 256;
-            const targetH = 512;
+            if (!loadedImage) return '';
 
-            // Upscale the white silhouette onto a 2x supersampled buffer with smooth interpolation
-            // so Marching Squares traces smooth sub-pixel contours rather than jagged pixel steps.
-            const scaleFactor = 2;
-            const w = targetW * scaleFactor;
-            const h = targetH * scaleFactor;
+            const srcW = loadedImage.naturalWidth;
+            const srcH = loadedImage.naturalHeight;
+            const threshold = parseInt(thresholdSlider.value, 10);
+
+            // Extract alpha bounds at source resolution
+            const srcData = originalCtx.getImageData(0, 0, srcW, srcH);
+            const bounds = getAlphaBoundingBox(srcData, threshold);
+            const targetW = EXPORT_WIDTH;
+            const targetH = EXPORT_HEIGHT;
+
+            if (!bounds) {
+                return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${targetW} ${targetH}" width="${targetW}" height="${targetH}"/>`;
+            }
+
+            // Supersample at 2x resolution (512×1024) for smooth sub-pixel contour tracing
+            const ss = 2;
+            const w = targetW * ss;
+            const h = targetH * ss;
 
             const hiCanvas = document.createElement('canvas');
             hiCanvas.width = w;
@@ -466,421 +510,499 @@
             hiCtx.imageSmoothingEnabled = true;
             hiCtx.imageSmoothingQuality = 'high';
 
-            // Re-render directly from full-res whiteout source if available for maximum detail
-            if (currentImage) {
-                const srcW = originalCanvas.width;
-                const srcH = originalCanvas.height;
-                const threshold = parseInt(thresholdSlider.value, 10);
+            const fitScale = Math.min(w / bounds.width, h / bounds.height);
+            const drawW = bounds.width * fitScale;
+            const drawH = bounds.height * fitScale;
+            const offX = (w - drawW) / 2;
+            const offY = (h - drawH) / 2;
 
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = srcW;
-                tempCanvas.height = srcH;
-                const tempCtx = tempCanvas.getContext('2d', { willReadFrequently: true });
-                const imgData = originalCtx.getImageData(0, 0, srcW, srcH);
-                const d = imgData.data;
+            hiCtx.drawImage(
+                originalCanvas,
+                bounds.x,
+                bounds.y,
+                bounds.width,
+                bounds.height,
+                offX,
+                offY,
+                drawW,
+                drawH
+            );
 
-                for (let i = 0; i < d.length; i += 4) {
-                    if (d[i + 3] <= threshold) {
-                        d[i] = d[i + 1] = d[i + 2] = 255;
-                        d[i + 3] = 0;
-                    } else {
-                        d[i] = d[i + 1] = d[i + 2] = 255;
-                    }
-                }
-                tempCtx.putImageData(imgData, 0, 0);
+            const imgData = hiCtx.getImageData(0, 0, w, h).data;
+            const padW = w + 2;
+            const padH = h + 2;
+            const grid = new Float32Array(padW * padH);
+            const iso = Math.max(threshold, 127);
 
-                const bounds = getOpaqueBoundingBox(tempCtx, srcW, srcH);
-                const fitScale = Math.min(w / bounds.width, h / bounds.height);
-                const drawW = bounds.width * fitScale;
-                const drawH = bounds.height * fitScale;
-                const offX = (w - drawW) / 2;
-                const offY = (h - drawH) / 2;
-
-                hiCtx.drawImage(
-                    tempCanvas,
-                    bounds.x, bounds.y, bounds.width, bounds.height,
-                    offX, offY, drawW, drawH
-                );
-            } else {
-                hiCtx.drawImage(resultCanvas, 0, 0, w, h);
-            }
-
-            const data = hiCtx.getImageData(0, 0, w, h).data;
-
-            // Pad grid by 1px transparent border so closed contours always wrap cleanly
-            const gw = w + 2;
-            const gh = h + 2;
-            const alphaGrid = new Float32Array(gw * gh);
             for (let y = 0; y < h; y++) {
                 for (let x = 0; x < w; x++) {
-                    alphaGrid[(y + 1) * gw + (x + 1)] = data[(y * w + x) * 4 + 3] / 255;
+                    const a = imgData[(y * w + x) * 4 + 3];
+                    grid[(y + 1) * padW + (x + 1)] = a > threshold ? a : 0;
                 }
             }
 
-            // Marching Squares edge lookup table (each cell has up to 2 directed segments)
-            // Edges: 0 = top (x+0.5, y), 1 = right (x+1, y+0.5), 2 = bottom (x+0.5, y+1), 3 = left (x, y+0.5)
-            const iso = 0.5;
-            const cellSegments = [
-                [],                 // 0: 0000
-                [[3, 2]],           // 1: 0001 (BL)
-                [[2, 1]],           // 2: 0010 (BR)
-                [[3, 1]],           // 3: 0011 (BL+BR)
-                [[1, 0]],           // 4: 0100 (TR)
-                [[3, 0], [1, 2]],   // 5: 0101 (TR+BL saddle)
-                [[2, 0]],           // 6: 0110 (TR+BR)
-                [[3, 0]],           // 7: 0111 (TR+BR+BL)
-                [[0, 3]],           // 8: 1000 (TL)
-                [[0, 2]],           // 9: 1001 (TL+BL)
-                [[0, 1], [2, 3]],   // 10: 1010 (TL+BR saddle)
-                [[0, 1]],           // 11: 1011 (TL+BL+BR)
-                [[1, 3]],           // 12: 1100 (TL+TR)
-                [[1, 2]],           // 13: 1101 (TL+TR+BL)
-                [[2, 3]],           // 14: 1110 (TL+TR+BR)
-                []                  // 15: 1111
-            ];
+            // Marching squares edge transitions
+            const NEXT_EDGE = {
+                1:  { 3: 0 },
+                2:  { 0: 1 },
+                3:  { 3: 1 },
+                4:  { 1: 2 },
+                6:  { 0: 2 },
+                7:  { 3: 2 },
+                8:  { 2: 3 },
+                9:  { 2: 0 },
+                11: { 2: 1 },
+                12: { 1: 3 },
+                13: { 1: 0 },
+                14: { 0: 3 },
+                5:  { 3: 0, 1: 2 },
+                10: { 0: 1, 2: 3 }
+            };
 
-            function interp(v1, v2) {
-                const denom = v2 - v1;
-                if (Math.abs(denom) < 1e-6) return 0.5;
-                return Math.min(1, Math.max(0, (iso - v1) / denom));
+            const STEP_DX = [0, 1, 0, -1];
+            const STEP_DY = [-1, 0, 1, 0];
+            const OPP_EDGE = [2, 3, 0, 1];
+            const visited = new Uint8Array(padW * padH * 4);
+
+            function lerp(v0, v1) {
+                const d = v1 - v0;
+                if (Math.abs(d) < 1e-5) return 0.5;
+                return Math.min(1, Math.max(0, (iso - v0) / d));
             }
 
-            function edgePoint(cx, cy, edge, tl, tr, br, bl) {
-                let px = cx, py = cy;
-                if (edge === 0) { px = cx + interp(tl, tr); py = cy; }
-                else if (edge === 1) { px = cx + 1; py = cy + interp(tr, br); }
-                else if (edge === 2) { px = cx + interp(bl, br); py = cy + 1; }
-                else if (edge === 3) { px = cx; py = cy + interp(tl, bl); }
-                // Convert back from padded grid space to 256x512 SVG coordinate space
-                return {
-                    x: (px - 1) / scaleFactor,
-                    y: (py - 1) / scaleFactor
-                };
-            }
-
-            // Build directed graph of contour segments
-            const nextMap = new Map();
-            const keyOf = (pt) => `${Math.round(pt.x * 100)},${Math.round(pt.y * 100)}`;
-
-            for (let y = 0; y < gh - 1; y++) {
-                for (let x = 0; x < gw - 1; x++) {
-                    const tl = alphaGrid[y * gw + x];
-                    const tr = alphaGrid[y * gw + (x + 1)];
-                    const br = alphaGrid[(y + 1) * gw + (x + 1)];
-                    const bl = alphaGrid[(y + 1) * gw + x];
-
-                    const idx =
-                        (tl >= iso ? 8 : 0) |
-                        (tr >= iso ? 4 : 0) |
-                        (br >= iso ? 2 : 0) |
-                        (bl >= iso ? 1 : 0);
-
-                    const segs = cellSegments[idx];
-                    for (let s = 0; s < segs.length; s++) {
-                        const pStart = edgePoint(x, y, segs[s][0], tl, tr, br, bl);
-                        const pEnd = edgePoint(x, y, segs[s][1], tl, tr, br, bl);
-                        const kStart = keyOf(pStart);
-                        const kEnd = keyOf(pEnd);
-                        if (kStart !== kEnd) {
-                            nextMap.set(kStart, { from: pStart, to: pEnd, toKey: kEnd });
-                        }
-                    }
+            function edgeVertex(cx, cy, edge, tl, tr, br, bl) {
+                let px = cx;
+                let py = cy;
+                if (edge === 0) {
+                    px = cx + lerp(tl, tr);
+                    py = cy;
+                } else if (edge === 1) {
+                    px = cx + 1;
+                    py = cy + lerp(tr, br);
+                } else if (edge === 2) {
+                    px = cx + lerp(bl, br);
+                    py = cy + 1;
+                } else {
+                    px = cx;
+                    py = cy + lerp(tl, bl);
                 }
+                return [(px - 0.5) / ss, (py - 0.5) / ss];
             }
 
-            // Stitch segments into closed polygon loops
-            const visited = new Set();
             const loops = [];
 
-            nextMap.forEach((edge, startKey) => {
-                if (visited.has(startKey)) return;
-                const loop = [];
-                let currKey = startKey;
-                while (currKey && !visited.has(currKey) && nextMap.has(currKey)) {
-                    visited.add(currKey);
-                    const seg = nextMap.get(currKey);
-                    loop.push(seg.from);
-                    currKey = seg.toKey;
-                }
-                if (loop.length >= 3) {
-                    loops.push(loop);
-                }
-            });
+            for (let y = 0; y < padH - 1; y++) {
+                for (let x = 0; x < padW - 1; x++) {
+                    const tl = grid[y * padW + x];
+                    const tr = grid[y * padW + x + 1];
+                    const br = grid[(y + 1) * padW + x + 1];
+                    const bl = grid[(y + 1) * padW + x];
 
-            // Ramer-Douglas-Peucker simplification for closed loops to remove micro-staircasing
-            function simplifyClosedLoop(pts, epsilon) {
-                if (pts.length <= 4) return pts;
-                function rdp(list) {
-                    if (list.length <= 2) return list;
-                    let maxDist = 0;
-                    let index = 0;
-                    const first = list[0];
-                    const last = list[list.length - 1];
-                    const dx = last.x - first.x;
-                    const dy = last.y - first.y;
+                    const mask = (tl >= iso ? 1 : 0) |
+                                 (tr >= iso ? 2 : 0) |
+                                 (br >= iso ? 4 : 0) |
+                                 (bl >= iso ? 8 : 0);
+
+                    if (mask === 0 || mask === 15) continue;
+
+                    const transitions = NEXT_EDGE[mask];
+                    for (const inKey in transitions) {
+                        const startIn = Number(inKey);
+                        const startIdx = (y * padW + x) * 4 + startIn;
+                        if (visited[startIdx]) continue;
+
+                        const pts = [];
+                        let cx = x;
+                        let cy = y;
+                        let inEdge = startIn;
+
+                        while (true) {
+                            const vIdx = (cy * padW + cx) * 4 + inEdge;
+                            if (visited[vIdx]) break;
+                            visited[vIdx] = 1;
+
+                            const cTl = grid[cy * padW + cx];
+                            const cTr = grid[cy * padW + cx + 1];
+                            const cBr = grid[(cy + 1) * padW + cx + 1];
+                            const cBl = grid[(cy + 1) * padW + cx];
+
+                            const cMask = (cTl >= iso ? 1 : 0) |
+                                          (cTr >= iso ? 2 : 0) |
+                                          (cBr >= iso ? 4 : 0) |
+                                          (cBl >= iso ? 8 : 0);
+
+                            const map = NEXT_EDGE[cMask];
+                            if (!map || map[inEdge] === undefined) break;
+
+                            const outEdge = map[inEdge];
+                            pts.push(edgeVertex(cx, cy, outEdge, cTl, cTr, cBr, cBl));
+
+                            cx += STEP_DX[outEdge];
+                            cy += STEP_DY[outEdge];
+                            inEdge = OPP_EDGE[outEdge];
+
+                            if (cx < 0 || cy < 0 || cx >= padW - 1 || cy >= padH - 1) break;
+                            if (cx === x && cy === y && inEdge === startIn) break;
+                        }
+
+                        if (pts.length >= 4) {
+                            loops.push(pts);
+                        }
+                    }
+                }
+            }
+
+            // Ramer-Douglas-Peucker simplification for closed polygons
+            function simplifyClosed(pts, eps) {
+                const n = pts.length;
+                if (n < 6) return pts;
+
+                let maxD = 0;
+                let idxA = 0;
+                for (let i = 1; i < n; i++) {
+                    const d = (pts[i][0] - pts[0][0]) ** 2 + (pts[i][1] - pts[0][1]) ** 2;
+                    if (d > maxD) {
+                        maxD = d;
+                        idxA = i;
+                    }
+                }
+
+                maxD = 0;
+                let idxB = 0;
+                for (let i = 0; i < n; i++) {
+                    const d = (pts[i][0] - pts[idxA][0]) ** 2 + (pts[i][1] - pts[idxA][1]) ** 2;
+                    if (d > maxD) {
+                        maxD = d;
+                        idxB = i;
+                    }
+                }
+
+                function rdpChain(chain) {
+                    if (chain.length <= 2) return chain;
+                    let bestD = 0;
+                    let bestIdx = 0;
+                    const [ax, ay] = chain[0];
+                    const [bx, by] = chain[chain.length - 1];
+                    const dx = bx - ax;
+                    const dy = by - ay;
                     const lenSq = dx * dx + dy * dy;
 
-                    for (let i = 1; i < list.length - 1; i++) {
-                        let dist;
+                    for (let i = 1; i < chain.length - 1; i++) {
+                        const [px, py] = chain[i];
+                        let d;
                         if (lenSq === 0) {
-                            dist = Math.hypot(list[i].x - first.x, list[i].y - first.y);
+                            d = Math.hypot(px - ax, py - ay);
                         } else {
-                            const t = Math.max(0, Math.min(1, ((list[i].x - first.x) * dx + (list[i].y - first.y) * dy) / lenSq));
-                            dist = Math.hypot(list[i].x - (first.x + t * dx), list[i].y - (first.y + t * dy));
+                            const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
+                            d = Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
                         }
-                        if (dist > maxDist) {
-                            maxDist = dist;
-                            index = i;
+                        if (d > bestD) {
+                            bestD = d;
+                            bestIdx = i;
                         }
                     }
-                    if (maxDist > epsilon) {
-                        const left = rdp(list.slice(0, index + 1));
-                        const right = rdp(list.slice(index));
+
+                    if (bestD > eps) {
+                        const left = rdpChain(chain.slice(0, bestIdx + 1));
+                        const right = rdpChain(chain.slice(bestIdx));
                         return left.slice(0, -1).concat(right);
                     }
-                    return [first, last];
+                    return [chain[0], chain[chain.length - 1]];
                 }
-                const half = Math.floor(pts.length / 2);
-                const part1 = rdp(pts.slice(0, half + 1));
-                const part2 = rdp(pts.slice(half).concat([pts[0]]));
-                const merged = part1.slice(0, -1).concat(part2.slice(0, -1));
-                return merged.length >= 3 ? merged : pts;
+
+                const half1 = [];
+                for (let i = idxA; i !== idxB; i = (i + 1) % n) half1.push(pts[i]);
+                half1.push(pts[idxB]);
+
+                const half2 = [];
+                for (let i = idxB; i !== idxA; i = (i + 1) % n) half2.push(pts[i]);
+                half2.push(pts[idxA]);
+
+                const s1 = rdpChain(half1);
+                const s2 = rdpChain(half2);
+                return s1.slice(0, -1).concat(s2.slice(0, -1));
             }
 
-            // Chaikin corner-cutting subdivision for silky-smooth organic vector curves
-            function smoothClosedLoop(pts, iterations = 2) {
-                let current = pts;
-                for (let iter = 0; iter < iterations; iter++) {
-                    const next = [];
-                    const n = current.length;
-                    for (let i = 0; i < n; i++) {
-                        const p0 = current[i];
-                        const p1 = current[(i + 1) % n];
-                        next.push({
-                            x: 0.75 * p0.x + 0.25 * p1.x,
-                            y: 0.75 * p0.y + 0.25 * p1.y
-                        });
-                        next.push({
-                            x: 0.25 * p0.x + 0.75 * p1.x,
-                            y: 0.25 * p0.y + 0.75 * p1.y
-                        });
-                    }
-                    current = next;
-                }
-                return current;
+            // Compact number formatter (1 decimal place, strips trailing .0)
+            function fmt(v) {
+                const r = Math.round(v * 10) / 10;
+                return Object.is(r, -0) ? '0' : String(r);
             }
 
-            // Build smooth quadratic Bezier SVG path using midpoints as anchors and vertices as control points
-            const pathDataList = loops.map(rawLoop => {
-                const simplified = simplifyClosedLoop(rawLoop, 0.45);
-                const smoothPts = smoothClosedLoop(simplified, 2);
-                const n = smoothPts.length;
-                if (n < 3) return '';
+            // Fit smooth cubic Bézier splines with automatic straight-line collapsing & relative commands
+            const pathParts = [];
 
-                const mid = (a, b) => ({
-                    x: ((a.x + b.x) / 2).toFixed(2),
-                    y: ((a.y + b.y) / 2).toFixed(2)
-                });
+            for (const rawLoop of loops) {
+                // Filter microscopic sub-pixel noise islands
+                let area = 0;
+                for (let i = 0; i < rawLoop.length; i++) {
+                    const [x1, y1] = rawLoop[i];
+                    const [x2, y2] = rawLoop[(i + 1) % rawLoop.length];
+                    area += x1 * y2 - x2 * y1;
+                }
+                if (Math.abs(area) * 0.5 < 0.75) continue;
 
-                const startMid = mid(smoothPts[n - 1], smoothPts[0]);
-                let d = `M${startMid.x} ${startMid.y}`;
+                const pts = simplifyClosed(rawLoop, 0.45);
+                const n = pts.length;
+                if (n < 3) continue;
+
+                const tension = 0.25;
+                let curX = Math.round(pts[0][0] * 10) / 10;
+                let curY = Math.round(pts[0][1] * 10) / 10;
+                let d = `M${fmt(curX)} ${fmt(curY)}`;
 
                 for (let i = 0; i < n; i++) {
-                    const ctrl = smoothPts[i];
-                    const nextPt = smoothPts[(i + 1) % n];
-                    const endMid = mid(ctrl, nextPt);
-                    d += ` Q${ctrl.x.toFixed(2)} ${ctrl.y.toFixed(2)} ${endMid.x} ${endMid.y}`;
-                }
-                d += 'Z';
-                return d;
-            }).filter(Boolean);
+                    const p0 = pts[(i - 1 + n) % n];
+                    const p1 = pts[i];
+                    const p2 = pts[(i + 1) % n];
+                    const p3 = pts[(i + 2) % n];
 
-            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${targetW} ${targetH}" width="${targetW}" height="${targetH}">\n  <path fill="#FFFFFF" fill-rule="evenodd" d="${pathDataList.join(' ')}"/>\n</svg>`;
+                    const v1x = p1[0] - p0[0], v1y = p1[1] - p0[1];
+                    const v2x = p2[0] - p1[0], v2y = p2[1] - p1[1];
+                    const v3x = p3[0] - p2[0], v3y = p3[1] - p2[1];
+
+                    const l1 = Math.hypot(v1x, v1y) || 1;
+                    const l2 = Math.hypot(v2x, v2y) || 1;
+                    const l3 = Math.hypot(v3x, v3y) || 1;
+
+                    // Preserve crisp corners where turn angle is sharp
+                    const cosA = (v1x * v2x + v1y * v2y) / (l1 * l2);
+                    const cosB = (v2x * v3x + v2y * v3y) / (l2 * l3);
+
+                    const t1 = cosA < 0.2 ? 0 : tension;
+                    const t2 = cosB < 0.2 ? 0 : tension;
+
+                    const c1x = p1[0] + (p2[0] - p0[0]) * t1;
+                    const c1y = p1[1] + (p2[1] - p0[1]) * t1;
+                    const c2x = p2[0] - (p3[0] - p1[0]) * t2;
+                    const c2y = p2[1] - (p3[1] - p1[1]) * t2;
+
+                    const endX = Math.round(p2[0] * 10) / 10;
+                    const endY = Math.round(p2[1] * 10) / 10;
+                    const dx = Math.round((endX - curX) * 10) / 10;
+                    const dy = Math.round((endY - curY) * 10) / 10;
+
+                    if (dx === 0 && dy === 0) continue;
+
+                    // Collapse nearly flat segments into compact relative line commands (h / v / l)
+                    const chordLen = Math.hypot(dx, dy);
+                    const dev1 = Math.abs((c1x - curX) * dy - (c1y - curY) * dx) / (chordLen || 1);
+                    const dev2 = Math.abs((c2x - curX) * dy - (c2y - curY) * dx) / (chordLen || 1);
+
+                    if ((t1 === 0 && t2 === 0) || (dev1 < 0.12 && dev2 < 0.12)) {
+                        if (dy === 0) {
+                            d += `h${fmt(dx)}`;
+                        } else if (dx === 0) {
+                            d += `v${fmt(dy)}`;
+                        } else {
+                            d += `l${fmt(dx)} ${fmt(dy)}`;
+                        }
+                    } else {
+                        const r1x = fmt(c1x - curX);
+                        const r1y = fmt(c1y - curY);
+                        const r2x = fmt(c2x - curX);
+                        const r2y = fmt(c2y - curY);
+                        d += `c${r1x} ${r1y} ${r2x} ${r2y} ${fmt(dx)} ${fmt(dy)}`;
+                    }
+
+                    curX = endX;
+                    curY = endY;
+                }
+
+                d += 'z';
+                pathParts.push(d);
+            }
+
+            const combinedPath = pathParts.join('');
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${targetW} ${targetH}" width="${targetW}" height="${targetH}"><path fill="#fff" fill-rule="evenodd" d="${combinedPath}"/></svg>`;
         }
 
         // --- Event Listeners ---
 
-        // Click dropzone to trigger hidden file input
+        // Click dropzone to open file picker
         dropZone.addEventListener('click', () => fileInput.click());
-
-        // File input change
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files && e.target.files.length > 0) {
-                handleFile(e.target.files[0]);
+        dropZone.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                fileInput.click();
             }
         });
 
-        // Drag & Drop support
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, (e) => {
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleImageFile(e.target.files[0]);
+            }
+        });
+
+        // Drag & drop support
+        ['dragenter', 'dragover'].forEach((evtName) => {
+            dropZone.addEventListener(evtName, (e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                dropZone.classList.add('border-white', 'bg-zinc-900');
             });
         });
 
-        ['dragenter', 'dragover'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => {
-                dropZone.classList.add('border-indigo-400', 'bg-slate-900/90');
-            });
-        });
-
-        ['dragleave', 'drop'].forEach(eventName => {
-            dropZone.addEventListener(eventName, () => {
-                dropZone.classList.remove('border-indigo-400', 'bg-slate-900/90');
+        ['dragleave', 'drop'].forEach((evtName) => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('border-white', 'bg-zinc-900');
             });
         });
 
         dropZone.addEventListener('drop', (e) => {
-            const files = e.dataTransfer.files;
-            if (files && files.length > 0) {
-                handleFile(files[0]);
+            const files = e.dataTransfer?.files;
+            if (files && files[0]) {
+                handleImageFile(files[0]);
             }
         });
 
-        // Clipboard Paste support (Ctrl+V / Cmd+V)
+        // Clipboard paste support (Ctrl+V / Cmd+V)
         window.addEventListener('paste', (e) => {
-            const items = (e.clipboardData || e.originalEvent.clipboardData).items;
-            for (let i = 0; i < items.length; i++) {
-                if (items[i].type.indexOf('image') !== -1) {
-                    const file = items[i].getAsFile();
-                    handleFile(file);
-                    break;
+            const items = e.clipboardData?.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type.startsWith('image/')) {
+                    const file = item.getAsFile();
+                    if (file) {
+                        handleImageFile(file);
+                        break;
+                    }
                 }
             }
         });
 
-        // Slider adjustment
-        thresholdSlider.addEventListener('input', (e) => {
-            const val = parseInt(e.target.value, 10);
-            const pct = Math.round((val / 255) * 100);
-            thresholdValue.textContent = `${pct}%`;
+        // Alpha threshold slider
+        thresholdSlider.addEventListener('input', () => {
+            const val = parseInt(thresholdSlider.value, 10);
+            thresholdValue.textContent = val === 0 ? '0 (Preserve smooth edges)' : `${val} / 255`;
             processWhiteout();
         });
 
-        // Reset / Load New Image
-        resetBtn.addEventListener('click', () => {
-            fileInput.value = '';
-            currentImage = null;
-            thresholdSlider.value = 0;
-            thresholdValue.textContent = '0%';
-            resetZoom();
-            hideMessage();
-            workspace.classList.add('hidden');
-            workspace.classList.remove('flex');
-            dropZone.classList.remove('hidden');
+        // Backdrop grid toggles
+        bgDarkBtn.addEventListener('click', () => {
+            originalPreviewWrap.classList.remove('checkerboard-light');
+            originalPreviewWrap.classList.add('checkerboard-dark');
+            resultPreviewWrap.classList.remove('checkerboard-light');
+            resultPreviewWrap.classList.add('checkerboard-dark');
+
+            bgDarkBtn.classList.add('bg-zinc-800', 'text-white');
+            bgDarkBtn.classList.remove('text-zinc-400');
+            bgLightBtn.classList.remove('bg-zinc-800', 'text-white');
+            bgLightBtn.classList.add('text-zinc-400');
         });
 
-        // Result Zoom & Pan Controls
-        zoomInBtn.addEventListener('click', () => setZoom(zoomScale + 0.5));
-        zoomOutBtn.addEventListener('click', () => setZoom(zoomScale - 0.5));
+        bgLightBtn.addEventListener('click', () => {
+            originalPreviewWrap.classList.remove('checkerboard-dark');
+            originalPreviewWrap.classList.add('checkerboard-light');
+            resultPreviewWrap.classList.remove('checkerboard-dark');
+            resultPreviewWrap.classList.add('checkerboard-light');
+
+            bgLightBtn.classList.add('bg-zinc-800', 'text-white');
+            bgLightBtn.classList.remove('text-zinc-400');
+            bgDarkBtn.classList.remove('bg-zinc-800', 'text-white');
+            bgDarkBtn.classList.add('text-zinc-400');
+        });
+
+        // Zoom controls (buttons, scroll wheel, mouse drag, touch drag)
+        zoomInBtn.addEventListener('click', () => setZoom(zoomScale * 1.25));
+        zoomOutBtn.addEventListener('click', () => setZoom(zoomScale / 1.25));
         zoomResetBtn.addEventListener('click', resetZoom);
 
-        resultViewport.addEventListener('wheel', (e) => {
+        resultPreviewWrap.addEventListener('wheel', (e) => {
             e.preventDefault();
-            const delta = e.deltaY < 0 ? 0.25 : -0.25;
-            setZoom(zoomScale + delta);
+            const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+            setZoom(zoomScale * factor);
         }, { passive: false });
 
-        resultViewport.addEventListener('mousedown', (e) => {
-            isPanning = true;
-            startPanX = e.clientX - panX;
-            startPanY = e.clientY - panY;
-            resultZoomStage.classList.remove('transition-transform', 'duration-75');
+        resultPreviewWrap.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            dragStartX = e.clientX - panX;
+            dragStartY = e.clientY - panY;
         });
 
         window.addEventListener('mousemove', (e) => {
-            if (!isPanning) return;
-            panX = e.clientX - startPanX;
-            panY = e.clientY - startPanY;
+            if (!isDragging) return;
+            panX = e.clientX - dragStartX;
+            panY = e.clientY - dragStartY;
             updateZoomTransform();
         });
 
         window.addEventListener('mouseup', () => {
-            if (isPanning) {
-                isPanning = false;
-                resultZoomStage.classList.add('transition-transform', 'duration-75');
-            }
+            isDragging = false;
         });
 
-        // Touch pan support for mobile/tablet devices
-        resultViewport.addEventListener('touchstart', (e) => {
+        resultPreviewWrap.addEventListener('touchstart', (e) => {
             if (e.touches.length === 1) {
-                isPanning = true;
-                startPanX = e.touches[0].clientX - panX;
-                startPanY = e.touches[0].clientY - panY;
-                resultZoomStage.classList.remove('transition-transform', 'duration-75');
+                isDragging = true;
+                dragStartX = e.touches[0].clientX - panX;
+                dragStartY = e.touches[0].clientY - panY;
             }
         }, { passive: true });
 
-        window.addEventListener('touchmove', (e) => {
-            if (!isPanning || e.touches.length !== 1) return;
-            panX = e.touches[0].clientX - startPanX;
-            panY = e.touches[0].clientY - startPanY;
+        resultPreviewWrap.addEventListener('touchmove', (e) => {
+            if (!isDragging || e.touches.length !== 1) return;
+            panX = e.touches[0].clientX - dragStartX;
+            panY = e.touches[0].clientY - dragStartY;
             updateZoomTransform();
         }, { passive: true });
 
-        window.addEventListener('touchend', () => {
-            if (isPanning) {
-                isPanning = false;
-                resultZoomStage.classList.add('transition-transform', 'duration-75');
-            }
+        resultPreviewWrap.addEventListener('touchend', () => {
+            isDragging = false;
         });
 
-        // Download Processed Image as 256x512 transparent PNG with the white silhouette centered
+        // Download 256×512 Transparent PNG
         downloadBtn.addEventListener('click', () => {
-            if (!currentImage) return;
-            try {
-                resultCanvas.toBlob((blob) => {
-                    if (!blob) {
-                        showMessage('Could not generate transparent PNG.', 'error');
-                        return;
-                    }
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement('a');
-                    link.download = `${originalFileName}-white-256x512.png`;
-                    link.href = url;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    setTimeout(() => URL.revokeObjectURL(url), 1000);
-                }, 'image/png');
-            } catch (err) {
-                showMessage('Could not export PNG image. Please try again.', 'error');
-            }
-        });
+            if (!loadedImage) return;
 
-        // Download Processed Image as a transparent vector SVG (256x512)
-        downloadSvgBtn.addEventListener('click', () => {
-            if (!currentImage) return;
-            try {
-                const svgContent = generateVectorSVG();
-                const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+            resultCanvas.toBlob((blob) => {
+                if (!blob) {
+                    showToast('Failed to export transparent PNG.');
+                    return;
+                }
                 const url = URL.createObjectURL(blob);
                 const link = document.createElement('a');
-                link.download = `${originalFileName}-white-256x512.svg`;
+                link.download = `${currentFileName}-white-256x512.png`;
                 link.href = url;
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
-            } catch (err) {
-                showMessage('Could not export SVG image. Please try again.', 'error');
-            }
+                showToast(`Downloaded ${currentFileName}-white-256x512.png`);
+            }, 'image/png');
         });
 
-        // Toggle Checkerboard Grid Shade
-        bgToggleBtn.addEventListener('click', () => {
-            isDarkGrid = !isDarkGrid;
-            const containers = document.querySelectorAll('.preview-container');
-            containers.forEach(el => {
-                if (isDarkGrid) {
-                    el.classList.remove('bg-checkerboard-light');
-                    el.classList.add('bg-checkerboard');
-                } else {
-                    el.classList.remove('bg-checkerboard');
-                    el.classList.add('bg-checkerboard-light');
-                }
-            });
+        // Download Optimized Vector SVG
+        downloadSvgBtn.addEventListener('click', () => {
+            if (!loadedImage) return;
+
+            const svgContent = generateVectorSVG();
+            const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.download = `${currentFileName}-white-256x512.svg`;
+            link.href = url;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showToast(`Downloaded ${currentFileName}-white-256x512.svg`);
+        });
+
+        // Reset to upload another image
+        resetBtn.addEventListener('click', () => {
+            loadedImage = null;
+            fileInput.value = '';
+            thresholdSlider.value = 0;
+            thresholdValue.textContent = '0 (Preserve smooth edges)';
+            resetZoom();
+            workspaceSection.classList.add('hidden');
+            workspaceSection.classList.remove('flex');
+            resetBtn.classList.add('hidden');
+            uploadSection.classList.remove('hidden');
         });
     </script>
 </body>
